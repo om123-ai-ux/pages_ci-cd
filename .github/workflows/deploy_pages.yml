@@ -1,0 +1,52 @@
+
+name: Portfolio Website 
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      # Step 2: Validate required files
+      - name: Validate website files
+        run: |
+          test -f index.html
+          test -f css/style.css
+          test -f js/script.js
+          echo "All required files found!"
+
+      # Step 3: Configure GitHub Pages
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # Step 4: Upload website files
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      # Step 5: Deploy website
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
